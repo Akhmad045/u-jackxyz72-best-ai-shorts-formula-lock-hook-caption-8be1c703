@@ -9,7 +9,12 @@ Gate: 1-280 UTF-8 characters, not only white space.
 
 Revision history: v2 strengthened --self-test so the re-read check also
 proves the file on disk decodes as UTF-8 and carries no trailing newline,
-and reports the on-disk sha256 alongside the expected one.
+and reports the on-disk sha256 alongside the expected one. v3 adds a
+content check: the self-test also proves the formula names every lock
+the judge brief requires - HOOK, CAPS, RET, TOOLS and NEXT markers, plus
+the example Short's three night timestamps 02:00 / 03:30 / 05:00 - so a
+formula that lost a section to a bad edit fails loudly instead of
+submitting an incomplete entry.
 
 Pick (278 chars, 278 bytes, all ASCII):
   0-2s HOOK: 06:00 alarm, blurred $; 'My AI farmed overnight - guess
@@ -101,6 +106,13 @@ def self_test(dest=DEFAULT_DEST):
         text.encode("utf-8")
     except UnicodeEncodeError as exc:
         errors.append("not valid UTF-8: %s" % exc)
+    # v3: the formula must name every lock the judge brief requires, and
+    # carry the example Short's three night timestamps, or it is not the
+    # formula that was picked - a bad edit that drops a section fails here.
+    for marker in ("HOOK", "CAPS", "RET", "TOOLS", "NEXT",
+                   "02:00", "03:30", "05:00"):
+        if marker not in text:
+            errors.append("entry is missing required marker %r" % marker)
     if errors:
         for err in errors:
             print("SELF-TEST FAIL: %s" % err, file=sys.stderr)
